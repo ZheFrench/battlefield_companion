@@ -1,41 +1,97 @@
 # battlefield_companion
 
 Scripts used to produce the analyses and figures of the article presenting
-[Battlefield](https://bioconductor.org/packages/Battlefield), an R/Bioconductor
-package to define and extract spatial spots from specific regions of spatial
-transcriptomics data (cluster interfaces, intra-cluster layers and trajectories).
+[Battlefield](https://bioconductor.org/packages/Battlefield), an R/Bioconductor package to define
+and extract spatial spots from specific regions of sequencing-based spatial transcriptomics data
+(cluster borders, intra-cluster layers, neighbourhoods and trajectories).
 
-> Work in progress: scripts and data links will be added before publication.
+- Package: https://bioconductor.org/packages/Battlefield (source: https://github.com/ZheFrench/Battlefield)
+- Processed data: Zenodo, DOI [https://doi.org/10.5281/zenodo.24565700]
+- Raw data: GEO, [GSE263920](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE263920)
 
 ## Contents
 
-- `scripts/`: analysis scripts.
-- `data/`: input data, to download from Zenodo (not versioned).
+```
+battlefield_companion/
+├── config.example.R      paths to the data, to copy to config.R
+├── pipeline/             processing of the Visium samples, from the raw data to the clusters
+│   ├── BASH_command.sh   runs the steps below in order
+│   ├── step-1.R          spot selection and quality control      -> step1.rds
+│   ├── step-2a.R         size factors and log-normalisation      -> step2a-lognorm.rds
+│   ├── step-3.R          highly variable genes                   -> step3-top_hvgs_*.tsv
+│   ├── step-4.R          dimensionality reduction                -> step4-dimred.rds
+│   ├── step-5.R          clustering                              -> step5-clust.rds
+│   ├── step-2c.R         cell-type annotation with BisqueRNA     -> step2c-annotated.rds
+│   ├── step-13c-bmc.R    (optional) spot selection statistics
+│   ├── step-2b.v2.R      (optional) expression of chosen genes
+│   ├── functions.R, config.R, config.yml
+│   └── META/
+│       ├── META.Cutoffs.tsv     per-sample quality-control thresholds and clustering parameters
+│       └── META.Annotation.txt  cell-type marker genes used by BisqueRNA
+└── scripts/              Battlefield analyses and figures of the article
+```
 
-## Data
+| Script | Sample | Battlefield functions | Input |
+|---|---|---|---|
+| `scripts/NR1_C3_border_neighbourhood.R` | GSM8207499_NR1, cluster C3 | `select_border_spots()`, `view_spots()`, `split_clusters()`, `get_neighborhood_spots()` | `step2c-annotated.rds` |
+| `scripts/NR2_C3_border_layers.R` | GSM8207500_NR2, cluster C3 | `select_border_spots()`, `split_clusters()`, `clean_orphans()`, `create_cluster_layers()`, `get_neighborhood_spots()` | `step5-clust.rds` |
+| `scripts/R2_MT-ND1_trajectory.R` | GSM8207503_R2 | `build_similar_trajectories()` | `step5-clust.rds` |
+| `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
 
-The processed samples (`.rds` SpatialExperiment objects) are available on Zenodo:
-DOI to be added.
-
-Download them into `data/` before running the scripts.
+Each script writes its outputs in `figures/<sample>/` (images, tables and, except for R5, a figure
+legend); `figures/` is not versioned.
 
 ## Requirements
 
-- R (>= 4.6)
-- Battlefield (>= 1.3.1), from Bioconductor:
+- R (>= 4.6) and Bioconductor (>= 3.24)
+- Battlefield (>= 1.3.1):
+  ```r
+  if (!require("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+  BiocManager::install("Battlefield")
+  ```
+- Scripts: SpatialExperiment, ggplot2, scales, edgeR; plotly and htmlwidgets for the viewer of the
+  NR1 script.
+- Pipeline: in addition, VisiumIO, scuttle, scran, scater, scry, bluster, BiocParallel, future,
+  furrr, data.table, dplyr, glue, config, here, fs, ggspavis, patchwork and BisqueRNA (step-2c).
 
-```r
-if (!require("BiocManager", quietly = TRUE))
-    install.packages("BiocManager")
-BiocManager::install("Battlefield")
-```
+## Reproducing the figures from the Zenodo data
 
-## Links
+1. Download the Zenodo archive and copy each folder `samples/<sample>/` (`step1.rds`,
+   `step5-clust.rds`) to `pipeline/res_META/<sample>/`.
+2. Copy `config.example.R` to `config.R` (the default paths match step 1).
+3. NR1 only: add the cell-type annotation with step-2c, which writes
+   `pipeline/res_META/GSM8207499_NR1/step2c-annotated.rds` (requires BisqueRNA):
+   ```bash
+   cd pipeline
+   Rscript step-2c.R 1 1 1 "cell.type" "cluster"   # row 1 of META.Cutoffs.tsv = GSM8207499_NR1
+   cd ..
+   ```
+4. Run the scripts from the repository root:
+   ```bash
+   Rscript scripts/NR1_C3_border_neighbourhood.R
+   Rscript scripts/NR2_C3_border_layers.R
+   Rscript scripts/R2_MT-ND1_trajectory.R
+   Rscript scripts/R5_differential_expression.R
+   ```
 
-- Package: https://bioconductor.org/packages/Battlefield
-- Source: https://github.com/ZheFrench/Battlefield
-- Documentation: https://zhefrench.github.io/Battlefield/
+## Processing the samples again from the raw data (GEO)
 
-## License
+1. Download the Space Ranger outputs of the samples from GEO (GSE263920) and place them in
+   `pipeline/META/<sample>/outs/` (`filtered_feature_bc_matrix/` and `spatial/`).
+2. Run the pipeline from `pipeline/`; `<start>` and `<end>` are rows of `META/META.Cutoffs.tsv`
+   (1 = GSM8207499_NR1 ... 8 = GSM8207506_R5), processed in parallel (one worker per sample):
+   ```bash
+   cd pipeline
+   bash BASH_command.sh 1 8
+   ```
+   The objects are written to `pipeline/res_META/<sample>/`.
 
-CeCILL 2.1, as Battlefield (see `LICENSE.md`).
+Each step can also be run alone, for example `Rscript step-1.R 8 8 1` for GSM8207506_R5 only
+(arguments: first row, last row, number of workers).
+
+## Notes
+
+- `estimate_spot_spacing()`, also called by `build_similar_trajectories()`, draws 1,000 random
+  spots; the scripts set `set.seed(2026)` so that the selected spots are reproducible.
+- [Results may vary slightly with the versions of the packages used (for example edgeR) between
+  the initial figures and the revisions.]

@@ -1,6 +1,3 @@
-# Data downloaded from Zenodo (not versioned)
-data/*
-!data/.gitkeep
 *.rds
 *.rda
 *.h5
@@ -13,3 +10,21 @@ results/
 .RData
 .Rproj.user/
 .DS_Store
+
+# Local paths
+/config.R
+
+# Working notes
+notes/
+
+# Not distributed: figures and their legends (produced by the scripts),
+# exploratory and supplementary scripts
+figures/
+scripts/explore/
+scripts/NR1_C3_workflow.R
+scripts/R2_trajectory_genes_supp.R
+
+# Pipeline inputs and outputs (raw data from GEO, objects from Zenodo or produced)
+pipeline/META/GSM*/
+pipeline/res_META/
+pipeline/tmp/

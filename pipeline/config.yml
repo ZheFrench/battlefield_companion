@@ -1,0 +1,20 @@
+default:
+  fonts:
+    base_family: "Inter"
+    base_size: 12
+    title_family: "Inter SemiBold"
+  paths:
+    project_root: !expr here::here()
+  ggplot:
+    theme: "minimal"   # minimal | classic | void
+    base_linewidth: 0.6
+
+META:
+  inherit: default
+  threshold: META.Cutoffs.tsv
+  signature: META.Annotation.txt
+  paths:
+    input: "META"
+    output: "res_META"
+    annot: "Annotation"
+    tmp: "tmp"
