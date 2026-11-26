@@ -1,0 +1,15 @@
+# Data downloaded from Zenodo (not versioned)
+data/*
+!data/.gitkeep
+*.rds
+*.rda
+*.h5
+
+# Outputs
+results/
+
+# R / system
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
