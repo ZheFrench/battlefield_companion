@@ -1,0 +1,44 @@
+# Base of the local R 4.6 environment (R, compilers, system libraries), all from conda-forge.
+# R packages are installed with BiocManager (Bioconductor 3.24): see R-4.6_Bioc-3.24_packages.tsv.
+name: bioc-devel
+channels:
+  - conda-forge
+dependencies:
+  - compilers
+  - git
+  - libcurl
+  - libxml2
+  - make
+  - openssl
+  - pandoc
+  - pkg-config
+  - r-base=4.6.1
+  - zlib
+  - cmake
+  - fftw
+  - fontconfig
+  - freetype
+  - fribidi
+  - gdal
+  - geos
+  - glpk
+  - gmp
+  - gsl
+  - harfbuzz
+  - hdf5
+  - icu
+  - imagemagick
+  - libarrow
+  - libjpeg-turbo
+  - libpng
+  - libtiff
+  - nlopt
+  - proj
+  - sqlite
+  - udunits2
+  - gcc_linux-64=14
+  - gfortran_linux-64=14
+  - gxx_linux-64=14
+  - sysroot_linux-64==2.17
+  - libwebp
+  - expat
