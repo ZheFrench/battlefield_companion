@@ -40,6 +40,7 @@ battlefield_companion/
 | `scripts/R2_trajectory_profiles.R` | GSM8207503_R2, three genes chosen from the screen | `build_similar_trajectories()`, `add_trajectories_to_spe()` | `step5-clust.rds`, screen table |
 | `scripts/R3_clusters.R` | GSM8207504_R3 | `select_border_spots()`, `clean_orphans()`, `split_clusters()` | `step5-clust.rds` |
 | `scripts/R4_C1_split.R` | GSM8207505_R4, cluster C1 | `clean_orphans()`, `split_clusters()`, `add_split_to_spe()`, `select_border_spots()`, `get_neighborhood_spots()` | `step5-clust.rds` |
+| `scripts/R5_trajectory_bumps.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `clean_orphans()`, `create_cluster_layers()`, `build_similar_trajectories()`, `find_gene_bumps()` | `step5-clust.rds` |
 | `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
 
 Each script writes one PNG image per figure panel in `figures/<sample>/`. Exceptions:
@@ -80,6 +81,7 @@ Each script writes one PNG image per figure panel in `figures/<sample>/`. Except
    Rscript scripts/R2_trajectory_profiles.R
    Rscript scripts/R3_clusters.R
    Rscript scripts/R4_C1_split.R
+   Rscript scripts/R5_trajectory_bumps.R
    Rscript scripts/R5_differential_expression.R
    ```
 
