@@ -1,5 +1,4 @@
-# NR1 (GSM8207499), cluster C3: one image per panel in figures/NR1_C3/, and
-# the figure legend (legend.md).
+# NR1 (GSM8207499), cluster C3: one image per panel in figures/NR1_C3/.
 #   A. clustering, with the outer border of C3 (select_border_spots)
 #   B. one C3 zone, picked with view_spots(), and its outer border
 #   C. cell types (BisqueRNA annotation of the pipeline) on the whole slide
@@ -22,7 +21,6 @@ target <- "C3"
 k_border <- 6                    # hexagonal Visium grid: 6 direct neighbours
 center <- "GTCGCGTAACCCGTTG-1"   # spot picked in the viewer (x = 1706, y = 1550)
 nb_rings <- 2                    # neighbourhood: rings of spots around the zone
-make_viewer <- FALSE             # TRUE: rewrite the viewer used to pick `center`
 out_dir <- file.path("figures", "NR1_C3")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -54,8 +52,7 @@ outer_border <- function(d, label) {
 }
 
 # ---- Plot helpers ----------------------------------------------------------------
-# Rendering of Battlefield-examples/figures/panel_B_clean_orphans.png:
-# spots of size 3 on a 2000 x 2000 px image
+# Spots of size 3 on a 2000 x 2000 px image
 pt <- 3
 map_base <- function() {
     ggplot(df, aes(x, y)) + scale_y_reverse() + coord_equal() + theme_minimal() +
@@ -105,24 +102,10 @@ p <- map_base() +
 save_map(p, "A_outer_border.png")
 
 # ---- B. One zone of C3 and its outer border ----------------------------------------
-# Viewer used to pick `center`: C3 spots only, in the colours of the figures
-if (make_viewer) {
-    w <- plotly::plotly_build(view_spots(spe[, spe$cluster == target], color_by = "cluster",
-                                         image_file = nr1_image, scale_factor = 1))
-    for (i in seq_along(w$x$data)) {
-        cl <- w$x$data[[i]]$name
-        if (!is.null(cl) && cl %in% names(cl_colors))
-            w$x$data[[i]]$marker$color <- cl_colors[[cl]]
-    }
-    htmlwidgets::saveWidget(w, file.path(out_dir, "viewer_NR1_clusters.html"),
-                            selfcontained = TRUE)
-    unlink(file.path(out_dir, "viewer_NR1_clusters_files"), recursive = TRUE)
-}
 # Contiguous pieces of C3, without size filter; the zone is the piece that
 # holds the picked spot
 stopifnot(df$cluster[df$spot_id == center] == target)
 pieces <- split_clusters(df, target, min_size = 1, max_dist = max_dist)
-n_pieces <- length(unique(pieces$cluster_split[pieces$cluster == target]))
 zone_ids <- pieces$spot_id[pieces$cluster_split == pieces$cluster_split[pieces$spot_id == center]]
 d <- df
 d$cluster[d$spot_id %in% zone_ids] <- "zone"
@@ -164,7 +147,6 @@ comp$percent <- 100 * comp$Freq / sum(comp$Freq)
 comp <- comp[order(-comp$percent), ]
 comp$cell_type <- factor(comp$cell_type, rev(comp$cell_type))
 comp$group <- sprintf("Around\nthe zone\n(n = %d)", nrow(nb_spots))
-# Style of volcano-CERNA2-R5.R, larger text
 p <- ggplot(comp, aes(group, percent, fill = cell_type)) +
     geom_col(width = 0.5, colour = "white", linewidth = 0.4) +
     scale_fill_manual(values = ct_colors, name = "Cell type") +
@@ -184,51 +166,3 @@ p <- ggplot(comp, aes(group, percent, fill = cell_type)) +
           panel.grid.major.x = element_blank())
 ggsave(file.path(out_dir, "E_neighbourhood_cell_types.png"), p, width = 3.2, height = 3,
        dpi = 300, bg = "white")
-write.table(comp[, c("cell_type", "Freq", "percent")],
-            file.path(out_dir, "E_neighbourhood_cell_types.tsv"),
-            sep = "\t", quote = FALSE, row.names = FALSE)
-
-# ---- Legend --------------------------------------------------------------------------
-n <- c(spots = nrow(df), target = sum(df$cluster == target), raw = length(raw_ids),
-       zone = length(zone_ids), border = length(border_ids), nb = nrow(nb_spots))
-raw_by <- table(df$cluster[df$spot_id %in% raw_ids])
-legend <- c(
-    sprintf("# NR1 (GSM8207499), cluster %s: outer border and neighbourhood of one zone", target),
-    "",
-    "Panels: A_outer_border.png, B_zone_outer_border.png, C_cell_types.png, D_neighbourhood_zone.png,",
-    "E_neighbourhood_cell_types.png.",
-    "",
-    sprintf(paste("Visium sample NR1 (%d spots) was clustered (step-5 of the pipeline); cluster %s has %d spots.",
-                  "Battlefield %s. Spot spacing: %.1f px; two spots are direct neighbours when closer than %.1f px",
-                  "(1.5 spacings, k = %d)."),
-            n[["spots"]], target, n[["target"]], packageVersion("Battlefield"), spacing,
-            max_dist, k_border),
-    "",
-    sprintf(paste("**(A)** Clustering of the sample (spots coloured by cluster, C1 to C4) with the outer border of %s",
-                  "overlaid in black. The outer border is selected with `select_border_spots(mode = \"outer\")`: spots of the",
-                  "other clusters that have a %s spot among their direct neighbours (%d spots: %s)."),
-            target, target, n[["raw"]],
-            paste(sprintf("%d in %s", as.integer(raw_by), names(raw_by)), collapse = ", ")),
-    "",
-    sprintf(paste("**(B)** Outer border of one %s zone. A spot of %s (white cross, %s) was picked on the slide image",
-                  "with the interactive viewer `view_spots()`, showing the %s spots only. %s was split into contiguous pieces with",
-                  "`split_clusters()` (%d pieces, no size filter), and the piece that holds the chosen spot is kept",
-                  "as the zone (%d spots, black outline). Its outer border, computed as in (A) on this zone only,",
-                  "has %d spots (black)."),
-            target, target, center, target, target, n_pieces, n[["zone"]], n[["border"]]),
-    "",
-    paste("**(C)** Dominant cell type of each spot, used for exploration only: cell type with the highest",
-          "marker-based estimate from BisqueRNA (`MarkerBasedDecomposition`, step-2c of the pipeline; markers in",
-          "META.Annotation.txt)."),
-    "",
-    sprintf(paste("**(D)** Neighbourhood of the zone, from `get_neighborhood_spots()`: spots within %.0f px of a",
-                  "zone spot (`max_dist` = %.1f spot spacings, i.e. the two rings of spots around the zone;",
-                  "%d spots), coloured by their cell type as in (C). Zone spots are brown with a black outline,",
-                  "other spots grey. Close-up view."),
-            nb_dist, nb_rings + 0.5, n[["nb"]]),
-    "",
-    sprintf("**(E)** Cell-type composition of this neighbourhood (%% of the %d spots): %s.",
-            n[["nb"]], paste(sprintf("%s %.0f%%", comp$cell_type, comp$percent), collapse = ", ")))
-writeLines(legend, file.path(out_dir, "legend.md"))
-writeLines(capture.output(sessionInfo()), file.path(out_dir, "sessionInfo.txt"))
-print(n)

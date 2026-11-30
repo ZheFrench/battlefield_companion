@@ -1,11 +1,8 @@
 # R2 (GSM8207503): MT-ND1 along a diagonal trajectory across the tissue.
-# One image per panel in figures/R2_MT-ND1/, the figure legend (legend.md) and
-# the mean curve (B_mean_curve.tsv).
+# One image per panel in figures/R2_MT-ND1/.
 #   A. MT-ND1 expression on the slide, with the three parallel lines of the
 #      trajectory (build_similar_trajectories)
 #   B. mean curve of MT-ND1 along the trajectory, with its 95% confidence band
-# Reproduces proposal Q3 of the server script stepBattlefield-diagonal-extended.R
-# (res_META/stepBattlefield/diagonal/final/GSM8207503_R2-MT-ND1-Q3-*).
 # Requires Battlefield >= 1.3.1. Run from the repository root:
 #   Rscript scripts/R2_MT-ND1_trajectory.R
 suppressPackageStartupMessages({
@@ -69,8 +66,6 @@ z <- qt(0.975, q$df)
 curve$mean <- q$fit
 curve$lo <- q$fit - z * q$se.fit
 curve$hi <- q$fit + z * q$se.fit
-write.table(curve, file.path(out_dir, "B_mean_curve.tsv"), sep = "\t", quote = FALSE,
-            row.names = FALSE)
 
 # ---- A. Expression map and trajectory ------------------------------------------------
 df$cap <- pmin(df$expr, quantile(df$expr, 0.98))
@@ -96,7 +91,7 @@ p <- ggplot(curve, aes(distance_um, mean)) +
     scale_x_continuous(breaks = seq(0, 10000, 2000)) +
     coord_cartesian(ylim = c(0, 1)) +
     labs(x = NULL, y = gene) +
-    # Size and text of the barplots, larger; distance (µm) in the legend
+    # x axis: distance from the start of the trajectory, in µm
     theme_minimal(base_size = 11) +
     theme(plot.margin = margin(5, 14, 5, 5),
           axis.title = element_text(size = 15),
@@ -105,33 +100,3 @@ p <- ggplot(curve, aes(distance_um, mean)) +
           panel.grid.minor = element_blank())
 ggsave(file.path(out_dir, "B_mean_curve.png"), p, width = 3.2, height = 2.3, dpi = 300,
        bg = "white")
-
-# ---- Legend --------------------------------------------------------------------------
-n_line <- table(traj$trajectory_id)
-legend <- c(
-    sprintf("# R2 (GSM8207503): %s along a diagonal trajectory", gene),
-    "",
-    "Panels: A_trajectory_map.png, B_mean_curve.png.",
-    "",
-    sprintf(paste("Battlefield %s. Distances in µm from the Visium array (100 µm between neighbouring spots;",
-                  "%.2f px per µm)."), packageVersion("Battlefield"), px_um),
-    "",
-    sprintf(paste("**(A)** %s expression (logcounts, colour scale capped at the 98th percentile) on sample R2. A",
-                  "trajectory runs from the bottom-left to the top-right spot of the tissue (%.0f µm).",
-                  "`build_similar_trajectories()` selects the spots along the main line and along one parallel line",
-                  "on each side, %.1f spot spacings apart (circled in pink, as the curve in B; %d spots: %s)."),
-            gene, len_px / px_um, lane_width_factor, nrow(traj),
-            paste(sprintf("%s %d", names(n_line), as.integer(n_line)), collapse = ", ")),
-    "",
-    sprintf(paste("**(B)** Mean curve of %s along the trajectory. Expression is scaled 0-1 (min-max over the spots",
-                  "of the three lines) and plotted against the distance from the start of the trajectory (x axis, µm), after",
-                  "projection of each spot on the main line. The curve is a loess fit (span %.1f) on the pooled",
-                  "spots of the three lines; the band is the pointwise 95%% confidence interval (neighbouring spots",
-                  "are not independent, so it is probably too narrow). The curve goes from %.2f at the start to",
-                  "%.2f at the end."),
-            gene, span, curve$mean[1], curve$mean[nrow(curve)]))
-writeLines(legend, file.path(out_dir, "legend.md"))
-writeLines(capture.output(sessionInfo()), file.path(out_dir, "sessionInfo.txt"))
-cat(sprintf("%.0f um, %d spots, curve %.2f -> %.2f\n", len_px / px_um, nrow(traj),
-            curve$mean[1], curve$mean[nrow(curve)]))
-cat(df$spot_id[i], "\n")

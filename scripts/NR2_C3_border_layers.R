@@ -1,5 +1,4 @@
-# NR2 (GSM8207500), cluster C3: one image per panel in figures/NR2_C3/, and
-# the figure legend (legend.md).
+# NR2 (GSM8207500), cluster C3: one image per panel in figures/NR2_C3/.
 #   A. clustering, with the inner border of C3 facing C2 (select_border_spots),
 #      without its small isolated pieces (clean_orphans)
 #   B. layers of C3: border, intermediate and core (create_cluster_layers),
@@ -63,11 +62,8 @@ raw_ids <- unique(select_border_spots(df, cluster = target, interface = interfac
 # min_size spots are removed
 d <- df
 d$cluster[d$spot_id %in% raw_ids] <- "inner"
-pieces <- split_clusters(d, "inner", min_size = 1, max_dist = max_dist)
-n_pieces <- length(unique(pieces$cluster_split[d$cluster == "inner"]))
 kept <- clean_orphans(d, "inner", min_size = min_size, max_dist = max_dist)
 inner_ids <- kept$spot_id[kept$cluster == "inner"]
-n_kept <- length(unique(pieces$cluster_split[pieces$spot_id %in% inner_ids]))
 
 p <- map_base(sprintf("Inner border of %s facing %s", target, interface)) +
     geom_point(data = df[!df$spot_id %in% inner_ids, ], aes(fill = cluster), shape = 21,
@@ -84,8 +80,6 @@ save_map(p, "A_inner_border.png")
 layers <- create_cluster_layers(df, target_cluster = target, k = k_border, max_dist = max_dist)
 layers <- clean_orphans(layers, target, min_size = min_size, max_dist = max_dist)
 layers <- layers[layers$cluster == target, ]
-n_orphans <- sum(df$cluster == target) - nrow(layers)
-layer_n <- table(factor(layers$layer, names(layer_colors)))
 
 p <- map_base(sprintf("Layers of %s", target)) +
     geom_point(data = df[!df$spot_id %in% layers$spot_id, ], shape = 21, fill = "grey88",
@@ -104,7 +98,6 @@ d$cluster[d$spot_id %in% border_ids] <- "border"
 nb <- get_neighborhood_spots(d, cluster = "border", k = nrow(d) - 1, max_dist = nb_dist)
 nb_spots <- df[df$spot_id %in% nb$spot_id & df$cluster != target, ]
 comp <- as.data.frame(table(cluster = nb_spots$cluster), stringsAsFactors = FALSE)
-comp$percent <- 100 * comp$Freq / sum(comp$Freq)
 comp <- comp[order(-comp$Freq), ]
 comp$cluster <- factor(comp$cluster, rev(comp$cluster))
 comp$group <- sprintf("Around the\nborder layer\n(~%.0f \u00b5m, n = %d)", nb_um, nrow(nb_spots))
@@ -128,41 +121,3 @@ p <- ggplot(comp, aes(group, Freq, fill = cluster)) +
     coord_flip() + guides(fill = guide_legend(reverse = TRUE))
 ggsave(file.path(out_dir, "C_border_neighbourhood.png"), p, width = 4.5, height = 1.8,
        dpi = 300, bg = "white")
-write.table(comp[, c("cluster", "Freq", "percent")],
-            file.path(out_dir, "C_border_neighbourhood.tsv"),
-            sep = "\t", quote = FALSE, row.names = FALSE)
-
-# ---- Legend --------------------------------------------------------------------------
-legend <- c(
-    sprintf("# NR2 (GSM8207500), cluster %s: inner border facing %s, layers and neighbourhood of the border layer", target, interface),
-    "",
-    "Panels: A_inner_border.png, B_layers.png, C_border_neighbourhood.png.",
-    "",
-    sprintf(paste("Visium sample NR2 (%d spots) was clustered (step-5 of the pipeline); cluster %s has %d spots.",
-                  "Battlefield %s. Spot spacing: %.1f px; two spots are direct neighbours when closer than %.1f px",
-                  "(1.5 spacings, k = %d)."),
-            nrow(df), target, sum(df$cluster == target), packageVersion("Battlefield"), spacing,
-            max_dist, k_border),
-    "",
-    sprintf(paste("**(A)** Clustering of the sample (spots coloured by cluster, C1 to C4) with the inner border of %s",
-                  "facing %s in black. `select_border_spots(mode = \"inner\")` selects the spots of %s that have a %s spot",
-                  "among their direct neighbours (%d spots in %d contiguous pieces); `clean_orphans(min_size = %d)` then",
-                  "removes the pieces of fewer than %d spots, leaving %d spots in %d pieces."),
-            target, interface, target, interface, length(raw_ids), n_pieces, min_size,
-            min_size, length(inner_ids), n_kept),
-    "",
-    sprintf(paste("**(B)** Layers of %s, from `create_cluster_layers()` (k = %d, default `intermediate_quantile` = 0.5),",
-                  "computed with all spots; `clean_orphans(min_size = %d)` then removes the contiguous pieces of %s of fewer",
-                  "than %d spots (%d spots, shown in grey with the other clusters). Border (%s spots touching another",
-                  "cluster; %d spots), intermediate (%d) and core (%d). Spots touching a border spot are always",
-                  "intermediate, so that core and border are never in contact."),
-            target, k_border, min_size, target, min_size, n_orphans, target,
-            layer_n[["border"]], layer_n[["intermediate"]], layer_n[["core"]]),
-    "",
-    sprintf(paste("**(C)** Number of spots of each other cluster around the border layer of (B) (yellow), from",
-                  "`get_neighborhood_spots()`: spots of the other clusters within %.0f px (~%.0f \u00b5m) of a border layer",
-                  "spot (`max_dist` = %.1f spot spacings, i.e. two rings of spots; %s spots are not counted; %d spots): %s."),
-            nb_dist, nb_um, nb_rings + 0.5, target, nrow(nb_spots),
-            paste(sprintf("%s %d (%.0f%%)", comp$cluster, comp$Freq, comp$percent), collapse = ", ")))
-writeLines(legend, file.path(out_dir, "legend.md"))
-writeLines(capture.output(sessionInfo()), file.path(out_dir, "sessionInfo.txt"))

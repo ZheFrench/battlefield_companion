@@ -55,12 +55,3 @@ write.table(whole, file.path(out_dir, "R5_DGE_whole_clusters_cluster1_vs_cluster
             sep = "\t", quote = FALSE, row.names = FALSE)
 write.table(border, file.path(out_dir, "R5_DGE_border_cluster1_vs_cluster2_edgeR.tsv"),
             sep = "\t", quote = FALSE, row.names = FALSE)
-
-n_sig <- function(r) c(up = sum(r$FDR < 0.05 & r$logFC > 1.25),
-                       down = sum(r$FDR < 0.05 & r$logFC < -1.25))
-cat(sprintf("Border spots: %d (C1 %d, C2 %d)\n", length(border_ids),
-            sum(df$cluster[df$spot_id %in% border_ids] == "C1"),
-            sum(df$cluster[df$spot_id %in% border_ids] == "C2")))
-cat("Whole clusters, |logFC| > 1.25 and FDR < 0.05:", n_sig(whole), "\n")
-cat("Border only,    |logFC| > 1.25 and FDR < 0.05:", n_sig(border), "\n")
-writeLines(capture.output(sessionInfo()), file.path(out_dir, "sessionInfo.txt"))
