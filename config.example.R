@@ -7,8 +7,8 @@ res <- "pipeline/res_META"
 
 # NR1: cell types are added by step-2c (BisqueRNA) to step5-clust.rds, see README
 nr1_rds   <- file.path(res, "GSM8207499_NR1", "step2c-annotated.rds")
-# NR1 slide image (GEO), only used to draw the viewer (make_viewer <- TRUE)
-nr1_image <- "pipeline/META/GSM8207499_NR1/outs/spatial/tissue_hires_image.png"
 nr2_rds   <- file.path(res, "GSM8207500_NR2", "step5-clust.rds")
 r2_rds    <- file.path(res, "GSM8207503_R2", "step5-clust.rds")
+r3_rds    <- file.path(res, "GSM8207504_R3", "step5-clust.rds")
+r4_rds    <- file.path(res, "GSM8207505_R4", "step5-clust.rds")
 r5_rds    <- file.path(res, "GSM8207506_R5", "step5-clust.rds")

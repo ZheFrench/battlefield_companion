@@ -33,24 +33,29 @@ battlefield_companion/
 
 | Script | Sample | Battlefield functions | Input |
 |---|---|---|---|
-| `scripts/NR1_C3_border_neighbourhood.R` | GSM8207499_NR1, cluster C3 | `select_border_spots()`, `view_spots()`, `split_clusters()`, `get_neighborhood_spots()` | `step2c-annotated.rds` |
+| `scripts/NR1_C3_border_neighbourhood.R` | GSM8207499_NR1, cluster C3 | `select_border_spots()`, `split_clusters()`, `get_neighborhood_spots()` | `step2c-annotated.rds` |
 | `scripts/NR2_C3_border_layers.R` | GSM8207500_NR2, cluster C3 | `select_border_spots()`, `split_clusters()`, `clean_orphans()`, `create_cluster_layers()`, `get_neighborhood_spots()` | `step5-clust.rds` |
 | `scripts/R2_MT-ND1_trajectory.R` | GSM8207503_R2 | `build_similar_trajectories()` | `step5-clust.rds` |
+| `scripts/R2_trajectory_screen.R` | GSM8207503_R2, all detected genes | `build_similar_trajectories()`, `add_trajectories_to_spe()`, `compare_gene_trends()` | `step5-clust.rds` |
+| `scripts/R2_trajectory_profiles.R` | GSM8207503_R2, three genes chosen from the screen | `build_similar_trajectories()`, `add_trajectories_to_spe()` | `step5-clust.rds`, screen table |
+| `scripts/R3_clusters.R` | GSM8207504_R3 | `select_border_spots()`, `clean_orphans()`, `split_clusters()` | `step5-clust.rds` |
+| `scripts/R4_C1_split.R` | GSM8207505_R4, cluster C1 | `clean_orphans()`, `split_clusters()`, `add_split_to_spe()`, `select_border_spots()`, `get_neighborhood_spots()` | `step5-clust.rds` |
 | `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
 
-Each script writes its outputs in `figures/<sample>/` (images, tables and, except for R5, a figure
-legend); `figures/` is not versioned.
+Each script writes one PNG image per figure panel in `figures/<sample>/`. Exceptions:
+`R2_trajectory_screen.R` writes the screen table read by `R2_trajectory_profiles.R`, and
+`R5_differential_expression.R` writes the two edgeR tables distributed on Zenodo. `figures/` is not versioned.
 
 ## Requirements
 
 - R (>= 4.6) and Bioconductor (>= 3.24)
-- Battlefield (>= 1.3.1):
+- Battlefield (>= 1.3.2, Bioconductor devel):
   ```r
   if (!require("BiocManager", quietly = TRUE)) install.packages("BiocManager")
   BiocManager::install("Battlefield")
   ```
-- Scripts: SpatialExperiment, ggplot2, scales, edgeR; plotly and htmlwidgets for the viewer of the
-  NR1 script.
+- Scripts: SpatialExperiment, ggplot2, gridExtra, edgeR. Tested versions of all packages:
+  `environment/README.md`.
 - Pipeline: in addition, VisiumIO, scuttle, scran, scater, scry, bluster, BiocParallel, future,
   furrr, data.table, dplyr, glue, config, here, fs, ggspavis, patchwork and BisqueRNA (step-2c).
 
@@ -71,6 +76,10 @@ legend); `figures/` is not versioned.
    Rscript scripts/NR1_C3_border_neighbourhood.R
    Rscript scripts/NR2_C3_border_layers.R
    Rscript scripts/R2_MT-ND1_trajectory.R
+   Rscript scripts/R2_trajectory_screen.R      # before R2_trajectory_profiles.R
+   Rscript scripts/R2_trajectory_profiles.R
+   Rscript scripts/R3_clusters.R
+   Rscript scripts/R4_C1_split.R
    Rscript scripts/R5_differential_expression.R
    ```
 
