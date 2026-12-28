@@ -54,6 +54,7 @@ they call directly, with the installed versions.
 | scater | 1.41.3 | 1.43.0 |
 | scran | 1.41.1 | 1.43.0 |
 | scuttle | 1.23.2 | 1.25.0 |
+| semla | 1.4.2 | not installed |
 | SpatialExperiment | 1.23.0 | 1.25.0 |
 | stringr | 1.6.0 | 1.6.0 |
 | tidyr | 1.3.2 | 1.3.2 |

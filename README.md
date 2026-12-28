@@ -42,12 +42,14 @@ battlefield_companion/
 | `scripts/R4_C1_split.R` | GSM8207505_R4, cluster C1 | `clean_orphans()`, `split_clusters()`, `add_split_to_spe()`, `select_border_spots()`, `get_neighborhood_spots()` | `step5-clust.rds` |
 | `scripts/R5_trajectory_bumps.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `clean_orphans()`, `create_cluster_layers()`, `build_similar_trajectories()`, `find_gene_bumps()` | `step5-clust.rds` |
 | `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
+| `scripts/semla_border_comparison.R` | the six samples above, all clusters | `select_border_spots()`, compared with semla `RegionNeighbors()` (inner, outer, inner and outer, directed pairs) | `step5-clust.rds` |
 | `scripts/VisiumHD_colon.R` | Visium HD colorectal cancer, 8 µm bins (de Oliveira et al. 2025, patient P2), RCTD labels grouped into classes | `get_neighborhood_params()`, `clean_orphans()`, `select_border_spots()`, `select_core_spots()`, `create_cluster_layers()`, `build_one_trajectory()` | OSTA.data (see below) |
 
 Each script writes one PNG image per figure panel in `figures/<sample>/`. Exceptions:
 `R2_trajectory_screen.R` writes the screen table read by `R2_trajectory_profiles.R`, and
 `R5_differential_expression.R` writes the two edgeR tables distributed on Zenodo, and `VisiumHD_colon.R` also
-writes the assembled figure (`VisiumHD_colon.pdf`). `figures/` is not versioned.
+writes the assembled figure (`VisiumHD_colon.pdf`), and `semla_border_comparison.R` writes one table
+(`figures/semla_comparison/semla_vs_battlefield.tsv`). `figures/` is not versioned.
 
 ## Requirements
 
@@ -58,7 +60,8 @@ writes the assembled figure (`VisiumHD_colon.pdf`). `figures/` is not versioned.
   BiocManager::install("Battlefield")
   ```
 - Scripts: SpatialExperiment, ggplot2, gridExtra, edgeR; for `VisiumHD_colon.R`, also OSTA.data,
-  DropletUtils, scuttle, jsonlite and patchwork. Tested versions of all packages:
+  DropletUtils, scuttle, jsonlite and patchwork; for `semla_border_comparison.R`, semla (GitHub,
+  `remotes::install_github("ludvigla/semla")`, tested with 1.4.2 under R 4.6). Tested versions of all packages:
   `environment/README.md`.
 - Pipeline: in addition, VisiumIO, scuttle, scran, scater, scry, bluster, BiocParallel, future,
   furrr, data.table, dplyr, glue, config, here, fs, ggspavis, patchwork and BisqueRNA (step-2c).
@@ -86,6 +89,7 @@ writes the assembled figure (`VisiumHD_colon.pdf`). `figures/` is not versioned.
    Rscript scripts/R4_C1_split.R
    Rscript scripts/R5_trajectory_bumps.R
    Rscript scripts/R5_differential_expression.R
+   Rscript scripts/semla_border_comparison.R   # optional argument: folder of the samples
    ```
 
 ## Visium HD example (`scripts/VisiumHD_colon.R`)
@@ -118,6 +122,10 @@ Each step can also be run alone, for example `Rscript step-1.R 8 8 1` for GSM820
 (arguments: first row, last row, number of workers).
 
 ## Notes
+
+- `semla_border_comparison.R`: semla multiplies a user-supplied `maxDist` by 1.2
+  (`GetSpatialNetwork()`, semla 1.4.2); the script gives semla the Battlefield threshold divided by 1.2,
+  so that both tools use the same distance.
 
 - `estimate_spot_spacing()`, also called by `build_similar_trajectories()`, draws 1,000 random
   spots; the scripts set `set.seed(2026)` so that the selected spots are reproducible.
