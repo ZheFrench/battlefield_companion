@@ -15,6 +15,7 @@ they call directly, with the installed versions.
 | Battlefield | 1.3.2 | 1.3.2 |
 | Biobase | 2.73.2 | 2.75.0 |
 | BiocParallel | 1.47.0 | 1.49.0 |
+| BisqueRNA | 1.0.5 | not installed |
 | bluster | 1.23.1 | 1.25.0 |
 | circlize | 0.4.18 | 0.4.18 |
 | colorspace | 2.1-4 | 2.1-4 |
@@ -22,6 +23,7 @@ they call directly, with the installed versions.
 | data.table | 1.18.6.1 | 1.18.6.1 |
 | doParallel | 1.0.17 | 1.0.17 |
 | dplyr | 1.2.1 | 1.2.1 |
+| DropletUtils | 1.33.2 | 1.35.0 |
 | edgeR | 4.99.16 | 5.1.0 |
 | escheR | 1.13.0 | 1.15.0 |
 | forcats | 1.0.1 | 1.0.1 |
@@ -36,7 +38,9 @@ they call directly, with the installed versions.
 | gridExtra | 2.3.1 | 2.3.1 |
 | here | 1.0.2 | 1.0.2 |
 | igraph | 2.3.4 | 2.3.4 |
+| jsonlite | 2.0.0 | 2.0.0 |
 | matrixStats | 1.5.0 | 1.5.0 |
+| OSTA.data | 1.5.0 | 1.7.0 |
 | pals | 1.10 | 1.10 |
 | patchwork | 1.3.2 | 1.3.2 |
 | pheatmap | 1.0.13 | 1.0.13 |

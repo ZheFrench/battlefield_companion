@@ -5,6 +5,9 @@
 # Outputs
 results/
 
+# Downloaded data (e.g. Visium HD from OSTA.data)
+data/
+
 # R / system
 .Rhistory
 .RData

@@ -42,10 +42,12 @@ battlefield_companion/
 | `scripts/R4_C1_split.R` | GSM8207505_R4, cluster C1 | `clean_orphans()`, `split_clusters()`, `add_split_to_spe()`, `select_border_spots()`, `get_neighborhood_spots()` | `step5-clust.rds` |
 | `scripts/R5_trajectory_bumps.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `clean_orphans()`, `create_cluster_layers()`, `build_similar_trajectories()`, `find_gene_bumps()` | `step5-clust.rds` |
 | `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
+| `scripts/VisiumHD_colon.R` | Visium HD colorectal cancer, 8 µm bins (de Oliveira et al. 2025, patient P2), RCTD labels grouped into classes | `get_neighborhood_params()`, `clean_orphans()`, `select_border_spots()`, `select_core_spots()`, `create_cluster_layers()`, `build_one_trajectory()` | OSTA.data (see below) |
 
 Each script writes one PNG image per figure panel in `figures/<sample>/`. Exceptions:
 `R2_trajectory_screen.R` writes the screen table read by `R2_trajectory_profiles.R`, and
-`R5_differential_expression.R` writes the two edgeR tables distributed on Zenodo. `figures/` is not versioned.
+`R5_differential_expression.R` writes the two edgeR tables distributed on Zenodo, and `VisiumHD_colon.R` also
+writes the assembled figure (`VisiumHD_colon.pdf`). `figures/` is not versioned.
 
 ## Requirements
 
@@ -55,7 +57,8 @@ Each script writes one PNG image per figure panel in `figures/<sample>/`. Except
   if (!require("BiocManager", quietly = TRUE)) install.packages("BiocManager")
   BiocManager::install("Battlefield")
   ```
-- Scripts: SpatialExperiment, ggplot2, gridExtra, edgeR. Tested versions of all packages:
+- Scripts: SpatialExperiment, ggplot2, gridExtra, edgeR; for `VisiumHD_colon.R`, also OSTA.data,
+  DropletUtils, scuttle, jsonlite and patchwork. Tested versions of all packages:
   `environment/README.md`.
 - Pipeline: in addition, VisiumIO, scuttle, scran, scater, scry, bluster, BiocParallel, future,
   furrr, data.table, dplyr, glue, config, here, fs, ggspavis, patchwork and BisqueRNA (step-2c).
@@ -84,6 +87,20 @@ Each script writes one PNG image per figure panel in `figures/<sample>/`. Except
    Rscript scripts/R5_trajectory_bumps.R
    Rscript scripts/R5_differential_expression.R
    ```
+
+## Visium HD example (`scripts/VisiumHD_colon.R`)
+
+This script does not use the Zenodo data. It uses the Visium HD human colorectal cancer dataset of
+de Oliveira et al. (2025, patient P2), distributed by 10x Genomics
+(https://www.10xgenomics.com/products/visium-hd-spatial-gene-expression/dataset-human-crc), as prepared
+for the OSTA book (https://bioconductor.org/books/release/OSTA/pages/bkg-example-datasets.html, files on
+https://osf.io/5n4q3). On the first run, the script downloads it with
+`OSTA.data::OSTA.data_load("VisiumHD_HumanColon_Oliveira")` (about 900 MB, cached by BiocFileCache) and
+unzips it to `data/VisiumHD_HumanColon_Oliveira/` (not versioned). Reading `tissue_positions.parquet` requires
+arrow or nanoparquet; without them, a `tissue_positions.csv.gz` file placed next to it is read instead.
+```bash
+Rscript scripts/VisiumHD_colon.R
+```
 
 ## Processing the samples again from the raw data (GEO)
 
