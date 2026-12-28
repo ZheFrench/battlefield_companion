@@ -4,6 +4,7 @@
 #      and the spots of the two trajectories (build_similar_trajectories)
 #   B. mean curves of six bump genes along T2, with the FDR of the bump test
 #   C. the same along T1
+# Controls (trajectory along C2, DCN and COL6A1): scripts/R5_bump_controls.R
 # Bump test: find_gene_bumps(), on each trajectory (Gaussian versus straight
 # line on each of the three lines, Fisher, Benjamini-Hochberg).
 # Requires Battlefield >= 1.3.2. Run from the repository root:

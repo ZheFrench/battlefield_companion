@@ -41,6 +41,7 @@ battlefield_companion/
 | `scripts/R3_clusters.R` | GSM8207504_R3 | `select_border_spots()`, `clean_orphans()`, `split_clusters()` | `step5-clust.rds` |
 | `scripts/R4_C1_split.R` | GSM8207505_R4, cluster C1 | `clean_orphans()`, `split_clusters()`, `add_split_to_spe()`, `select_border_spots()`, `get_neighborhood_spots()` | `step5-clust.rds` |
 | `scripts/R5_trajectory_bumps.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `clean_orphans()`, `create_cluster_layers()`, `build_similar_trajectories()`, `find_gene_bumps()` | `step5-clust.rds` |
+| `scripts/R5_bump_controls.R` | GSM8207506_R5, controls of the bump genes: trajectory S along C2, and DCN, COL6A1 along T1 and T2 | `clean_orphans()`, `create_cluster_layers()`, `build_similar_trajectories()`, `find_gene_bumps()` | `step5-clust.rds` |
 | `scripts/R5_differential_expression.R` | GSM8207506_R5, clusters C1 (tumour) and C2 (stroma) | `build_all_borders()`, then edgeR on all spots or on border spots only | `step5-clust.rds` |
 | `scripts/semla_border_comparison.R` | the six samples above, all clusters | `select_border_spots()`, compared with semla `RegionNeighbors()` (inner, outer, inner and outer, directed pairs) | `step5-clust.rds` |
 | `scripts/VisiumHD_colon.R` | Visium HD colorectal cancer, 8 µm bins (de Oliveira et al. 2025, patient P2), RCTD labels grouped into classes | `get_neighborhood_params()`, `clean_orphans()`, `select_border_spots()`, `select_core_spots()`, `create_cluster_layers()`, `build_one_trajectory()` | OSTA.data (see below) |
@@ -48,7 +49,8 @@ battlefield_companion/
 Each script writes one PNG image per figure panel in `figures/<sample>/`. Exceptions:
 `R2_trajectory_screen.R` writes the screen table read by `R2_trajectory_profiles.R`, and
 `R5_differential_expression.R` writes the two edgeR tables distributed on Zenodo, and `VisiumHD_colon.R` also
-writes the assembled figure (`VisiumHD_colon.pdf`), and `semla_border_comparison.R` writes one table
+writes the assembled figure (`VisiumHD_colon.pdf`), `R5_bump_controls.R` writes the bump test results of
+the genes shown (`figures/R5_bump_controls/R5_bump_controls.tsv`), and `semla_border_comparison.R` writes one table
 (`figures/semla_comparison/semla_vs_battlefield.tsv`). `figures/` is not versioned.
 
 ## Requirements
@@ -88,6 +90,7 @@ writes the assembled figure (`VisiumHD_colon.pdf`), and `semla_border_comparison
    Rscript scripts/R3_clusters.R
    Rscript scripts/R4_C1_split.R
    Rscript scripts/R5_trajectory_bumps.R
+   Rscript scripts/R5_bump_controls.R
    Rscript scripts/R5_differential_expression.R
    Rscript scripts/semla_border_comparison.R   # optional argument: folder of the samples
    ```
